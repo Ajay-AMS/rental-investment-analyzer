@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Should You Buy It? — A Rental Property Analyzer for First-Time Buyers</title>
+<meta name="description" content="Work out whether a rental property actually makes money — with every financial term explained in plain language.">
+<style>
+  :root {
+    --paper:      #F2F4F7;
+    --sheet:      #FFFFFF;
+    --ink:        #15222E;
+    --pencil:     #64788A;
+    --blueprint:  #1F5C8B;
+    --wash:       #E4EDF4;
+    --rule:       #D3DCE4;
+    --positive:   #2D6A4F;
+    --positive-w: #E6F0E9;
+    --negative:   #A33A2E;
+    --negative-w: #F7E9E6;
+
+    --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    padding: 0 20px 64px;
+    font-family: var(--sans);
+    color: var(--ink);
+    background-color: var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(31,92,139,.045) 0 1px, transparent 1px 28px),
+      repeating-linear-gradient(90deg, rgba(31,92,139,.045) 0 1px, transparent 1px 28px);
+    line-height: 1.55;
+  }
+
+  .sheet { max-width: 1080px; margin: 0 auto; }
+
+  /* ---------- masthead ---------- */
+  .masthead {
+    padding: 40px 0 24px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 28px;
+  }
+  .masthead h1 {
+    font-family: var(--serif);
+    font-size: clamp(30px, 5vw, 46px);
+    line-height: 1.1;
+    margin: 0 0 12px;
+    letter-spacing: -0.015em;
+    font-weight: 400;
+  }
+  .standfirst {
+    margin: 0;
+    max-width: 62ch;
+    color: var(--pencil);
+    font-size: 15px;
+  }
+  .currency-switch {
+    display: inline-flex;
+    margin-top: 20px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    overflow: hidden;
+    background: var(--sheet);
+  }
+  .currency-switch button {
+    font-family: var(--sans);
+    font-size: 13px;
+    padding: 7px 16px;
+    border: 0;
+    background: transparent;
+    color: var(--pencil);
+    cursor: pointer;
+  }
+  .currency-switch button[aria-pressed="true"] {
+    background: var(--blueprint);
+    color: #fff;
+  }
+  .currency-switch button:focus-visible { outline: 2px solid var(--blueprint); outline-offset: -2px; }
+
+  /* ---------- layout ---------- */
+  .plan {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+  @media (max-width: 880px) { .plan { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+  }
+  .panel--inputs { border-left: 3px solid var(--blueprint); padding: 22px 20px; }
+
+  .panel h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 19px;
+    margin: 0 0 14px;
+  }
+  .panel h2 + .hint { margin-top: -10px; }
+  .hint { font-size: 12.5px; color: var(--pencil); margin: 0 0 16px; }
+
+  .group + .group { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--rule); }
+
+  /* ---------- controls ---------- */
+  .control { margin-bottom: 16px; }
+  .control:last-child { margin-bottom: 0; }
+  .control .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 5px;
+  }
+  .control .name { font-size: 13.5px; }
+  .control .readout {
+    font-family: var(--serif);
+    font-size: 15px;
+    color: var(--blueprint);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 22px;
+    background: transparent;
+    cursor: pointer;
+    display: block;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 2px; background: var(--rule);
+  }
+  input[type="range"]::-moz-range-track { height: 2px; background: var(--rule); }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 15px; height: 15px;
+    margin-top: -6.5px;
+    border-radius: 50%;
+    background: var(--blueprint);
+    border: 2px solid var(--sheet);
+    box-shadow: 0 0 0 1px var(--blueprint);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 13px; height: 13px; border-radius: 50%;
+    background: var(--blueprint); border: 2px solid var(--sheet);
+  }
+  input[type="range"]:focus-visible { outline: 2px solid var(--blueprint); outline-offset: 4px; }
+
+  /* ---------- annotated terms ---------- */
+  .term {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: help;
+    border-bottom: 1px dashed var(--blueprint);
+    text-align: left;
+  }
+  .term:hover, .term[aria-expanded="true"] { background: var(--wash); }
+  .term:focus-visible { outline: 2px solid var(--blueprint); outline-offset: 2px; }
+
+  #annotation {
+    position: absolute;
+    z-index: 40;
+    max-width: 300px;
+    background: var(--ink);
+    color: #EAF1F6;
+    font-size: 13px;
+    line-height: 1.5;
+    padding: 11px 13px;
+    border-radius: 2px;
+    display: none;
+  }
+  #annotation.open { display: block; }
+  #annotation strong { color: #fff; display: block; margin-bottom: 3px; font-weight: 600; }
+
+  /* ---------- verdict: the one loud moment ---------- */
+  .verdict {
+    border: 1px solid var(--rule);
+    border-left: 6px solid var(--pencil);
+    background: var(--sheet);
+    padding: 24px 26px;
+    margin-bottom: 22px;
+  }
+  .verdict.good { border-left-color: var(--positive); background: var(--positive-w); }
+  .verdict.bad  { border-left-color: var(--negative); background: var(--negative-w); }
+  .verdict h2 {
+    font-family: var(--serif);
+    font-size: clamp(21px, 3.2vw, 29px);
+    line-height: 1.2;
+    margin: 0 0 10px;
+    font-weight: 400;
+  }
+  .verdict.good h2 { color: var(--positive); }
+  .verdict.bad h2  { color: var(--negative); }
+  .verdict p { margin: 0; font-size: 14.5px; max-width: 64ch; }
+
+  /* ---------- figures ---------- */
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 1px solid var(--rule);
+    background: var(--sheet);
+    margin-bottom: 22px;
+  }
+  @media (max-width: 760px) { .figures { grid-template-columns: repeat(2, 1fr); } }
+  .figure { padding: 16px 18px; border-right: 1px solid var(--rule); }
+  .figure:last-child { border-right: 0; }
+  @media (max-width: 760px) {
+    .figure:nth-child(2n) { border-right: 0; }
+    .figure:nth-child(-n+2) { border-bottom: 1px solid var(--rule); }
+  }
+  .figure .cap { font-size: 12.5px; color: var(--pencil); margin-bottom: 7px; display: block; }
+  .figure .amt {
+    font-family: var(--serif);
+    font-size: 25px;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    display: block;
+  }
+  .figure .amt.pos { color: var(--positive); }
+  .figure .amt.neg { color: var(--negative); }
+
+  /* ---------- statement ---------- */
+  .statement { padding: 22px 24px; margin-bottom: 22px; }
+  table.ledger { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.ledger td { padding: 7px 0; border-bottom: 1px solid var(--rule); }
+  table.ledger td:last-child {
+    text-align: right;
+    font-family: var(--serif);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    padding-left: 12px;
+  }
+  table.ledger tr.sum td {
+    border-bottom: 0;
+    border-top: 3px double var(--ink);
+    padding-top: 10px;
+    font-weight: 600;
+  }
+  table.ledger tr.sum td:last-child { font-size: 17px; }
+
+  .breakeven {
+    margin-top: 18px;
+    padding: 13px 15px;
+    background: var(--wash);
+    font-size: 13.5px;
+    border-left: 3px solid var(--blueprint);
+  }
+  .breakeven b { font-family: var(--serif); font-size: 15px; }
+
+  /* ---------- chart ---------- */
+  .drawing { padding: 22px 24px; }
+  canvas { width: 100%; display: block; }
+
+  /* ---------- glossary ---------- */
+  .glossary { margin-top: 40px; border-top: 1px solid var(--rule); padding-top: 30px; }
+  .glossary h2 { font-family: var(--serif); font-weight: 400; font-size: 24px; margin: 0 0 6px; }
+  .glossary > p { color: var(--pencil); font-size: 14px; margin: 0 0 22px; max-width: 62ch; }
+  .glossary dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 20px 32px;
+  }
+  .glossary dt { font-weight: 600; font-size: 14px; margin-bottom: 3px; }
+  .glossary dd { margin: 0; font-size: 13.5px; color: #3C4C59; }
+
+  footer { margin-top: 40px; font-size: 12.5px; color: var(--pencil); max-width: 70ch; }
+  footer a { color: var(--blueprint); }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header class="masthead">
+    <h1>Will this flat actually make you money?</h1>
+    <p class="standfirst">
+      Put in a property's numbers and find out what's left each month after the loan and every
+      expense — before an agent tells you it's a great deal. Never bought property before? Every
+      underlined term explains itself when you tap it.
+    </p>
+    <div class="currency-switch" role="group" aria-label="Currency">
+      <button type="button" id="cur-inr" aria-pressed="true">₹ Rupees</button>
+      <button type="button" id="cur-usd" aria-pressed="false">$ Dollars</button>
+    </div>
+  </header>
+
+  <div class="plan">
+
+    <!-- ============ INPUTS ============ -->
+    <form class="panel panel--inputs" id="inputs" autocomplete="off">
+      <div class="group">
+        <h2>The property</h2>
+        <p class="hint">Start with the asking price and what the bank will charge you.</p>
+
+        <div class="control">
+          <div class="row"><span class="name">Asking price</span><span class="readout" id="r-price"></span></div>
+          <input type="range" id="price" aria-label="Asking price">
+        </div>
+        <div class="control">
+          <div class="row">
+            <span class="name"><button type="button" class="term" data-term="down">Down payment</button></span>
+            <span class="readout" id="r-down"></span>
+          </div>
+          <input type="range" id="down" min="0" max="100" step="1" aria-label="Down payment percentage">
+        </div>
+        <div class="control">
+          <div class="row">
+            <span class="name"><button type="button" class="term" data-term="rate">Loan interest rate</button></span>
+            <span class="readout" id="r-rate"></span>
+          </div>
+          <input type="range" id="rate" min="0" max="15" step="0.1" aria-label="Interest rate">
+        </div>
+        <div class="control">
+          <div class="row">
+            <span class="name"><button type="button" class="term" data-term="term">Loan length</button></span>
+            <span class="readout" id="r-term"></span>
+          </div>
+          <input type="range" id="term" min="5" max="30" step="1" aria-label="Loan term in years">
+        </div>
+      </div>
+
+      <div class="group">
+        <h2>Money in, money out</h2>
+        <p class="hint">What a tenant pays you, and what the property costs you to keep.</p>
+
+        <div class="control">
+          <div class="row"><span class="name">Monthly rent</span><span class="readout" id="r-rent"></span></div>
+          <input type="range" id="rent" aria-label="Monthly rent">
+        </div>
+        <div class="control">
+          <div class="row"><span class="name">Property tax, per year</span><span class="readout" id="r-tax"></span></div>
+          <input type="range" id="tax" aria-label="Annual property tax">
+        </div>
+        <div class="control">
+          <div class="row"><span class="name">Insurance, per year</span><span class="readout" id="r-ins"></span></div>
+          <input type="range" id="ins" aria-label="Annual insurance">
+        </div>
+        <div class="control">
+          <div class="row">
+            <span class="name"><button type="button" class="term" data-term="maint">Repairs &amp; upkeep</button></span>
+            <span class="readout" id="r-maint"></span>
+          </div>
+          <input type="range" id="maint" min="0" max="25" step="1" aria-label="Maintenance as percent of rent">
+        </div>
+        <div class="control">
+          <div class="row">
+            <span class="name"><button type="button" class="term" data-term="vac">Empty months</button></span>
+            <span class="readout" id="r-vac"></span>
+          </div>
+          <input type="range" id="vac" min="0" max="30" step="1" aria-label="Vacancy rate">
+        </div>
+        <div class="control">
+          <div class="row">
+            <span class="name"><button type="button" class="term" data-term="mgmt">Management fee</button></span>
+            <span class="readout" id="r-mgmt"></span>
+          </div>
+          <input type="range" id="mgmt" min="0" max="20" step="1" aria-label="Property management fee">
+        </div>
+      </div>
+    </form>
+
+    <!-- ============ READING ============ -->
+    <div>
+      <section class="verdict" id="verdict" aria-live="polite">
+        <h2 id="verdict-head">—</h2>
+        <p id="verdict-body"></p>
+      </section>
+
+      <section class="figures">
+        <div class="figure">
+          <span class="cap"><button type="button" class="term" data-term="cashflow">Left each month</button></span>
+          <span class="amt" id="f-cashflow">—</span>
+        </div>
+        <div class="figure">
+          <span class="cap"><button type="button" class="term" data-term="cap">Rental yield</button></span>
+          <span class="amt" id="f-cap">—</span>
+        </div>
+        <div class="figure">
+          <span class="cap"><button type="button" class="term" data-term="coc">Return on your cash</button></span>
+          <span class="amt" id="f-coc">—</span>
+        </div>
+        <div class="figure">
+          <span class="cap"><button type="button" class="term" data-term="upfront">Cash needed upfront</button></span>
+          <span class="amt" id="f-cash">—</span>
+        </div>
+      </section>
+
+      <section class="panel statement">
+        <h2>Where the rent goes, every month</h2>
+        <table class="ledger"><tbody id="ledger"></tbody></table>
+        <p class="breakeven" id="breakeven"></p>
+      </section>
+
+      <section class="panel drawing">
+        <h2>The next 30 years</h2>
+        <p class="hint">
+          Two things grow while you hold a property: the share of it you actually own, and the cash
+          it has handed you (or taken from you) along the way.
+        </p>
+        <canvas id="chart" height="300"></canvas>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============ GLOSSARY ============ -->
+  <section class="glossary">
+    <h2>What these words actually mean</h2>
+    <p>No jargon, no assumed knowledge. If you've never bought property, start here.</p>
+    <dl id="glossary"></dl>
+  </section>
+
+  <footer>
+    Nothing you type is sent anywhere or saved — the whole thing runs inside your browser.
+    This is a simplified model: it leaves out income tax, depreciation, price appreciation and
+    loan prepayment, all of which matter in a real decision. Treat it as a first filter, not advice.
+  </footer>
+</div>
+
+<div id="annotation" role="tooltip"></div>
+
+<script>
+"use strict";
+
+/* ---------------------------------------------------------
+   Plain-language definitions — the teaching layer.
+   Used by both the tap-to-annotate terms and the glossary.
+--------------------------------------------------------- */
+const TERMS = {
+  down: ["Down payment",
+    "The cash you pay upfront from your own pocket. The bank lends you the rest. Put down more and your loan — and your monthly payment — gets smaller."],
+  rate: ["Loan interest rate",
+    "What the bank charges you each year for lending the money. Even one percentage point changes your monthly payment a lot, so it's worth shopping around."],
+  term: ["Loan length",
+    "How many years you take to repay. A longer loan means a smaller monthly payment but far more interest paid overall."],
+  maint: ["Repairs & upkeep",
+    "Things break — taps, paint, appliances. Investors set aside a slice of the rent every month for this rather than being surprised by it."],
+  vac: ["Empty months",
+    "No property is rented 100% of the time. Between tenants it sits empty and earns nothing. This is the share of the year you assume you'll have no rent coming in."],
+  mgmt: ["Management fee",
+    "If you don't want to chase rent and fix taps yourself, an agency does it for a cut of the monthly rent. Set this to zero if you'll manage it yourself."],
+  cashflow: ["Left each month",
+    "Rent, minus every expense, minus the loan payment. If it's positive the property pays you. If it's negative you top it up from your salary each month."],
+  cap: ["Rental yield (cap rate)",
+    "What the property earns in a year compared to what it costs to buy — ignoring your loan entirely. It's the fairest way to compare two properties, because it doesn't depend on how you financed them."],
+  coc: ["Return on your cash",
+    "Your yearly cash flow measured against the cash you actually put in, not the full price. Answers: if I'd put this money somewhere else instead, how does this compare?"],
+  upfront: ["Cash needed upfront",
+    "Your down payment plus the one-off costs of buying — stamp duty, registration, legal and bank fees. Budgeted here at roughly 3% of the price on top of the down payment."],
+  mortgage: ["Loan payment (principal + interest)",
+    "Your monthly payment to the bank, made of two parts: principal, which chips away at what you owe, and interest, which is the bank's fee. Early on, most of it is interest."],
+  equity: ["The share you own",
+    "The part of the property that's genuinely yours: its value minus whatever you still owe the bank. It grows every month as you repay the loan."],
+  breakeven: ["Break-even rent",
+    "The rent at which the property exactly pays for itself — no profit, no top-up from your salary. Below this number you're subsidising the property every month."],
+};
+
+/* --------------------------- currency --------------------------- */
+const CURRENCIES = {
+  INR: {
+    symbol: "₹",
+    group: n => {
+      // Indian grouping: 12,34,567
+      const s = Math.round(Math.abs(n)).toString();
+      if (s.length <= 3) return s;
+      const last3 = s.slice(-3);
+      const rest = s.slice(0, -3);
+      return rest.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + "," + last3;
+    },
+    defaults: { price: 8000000, down: 20, rate: 8.5, term: 20, rent: 25000, tax: 12000, ins: 6000, maint: 5, vac: 8, mgmt: 5 },
+    ranges: {
+      price: [500000, 50000000, 100000],
+      rent:  [2000, 300000, 500],
+      tax:   [0, 200000, 1000],
+      ins:   [0, 100000, 500],
+    },
+  },
+  USD: {
+    symbol: "$",
+    group: n => Math.round(Math.abs(n)).toLocaleString("en-US"),
+    defaults: { price: 300000, down: 20, rate: 6.5, term: 30, rent: 2200, tax: 3600, ins: 1200, maint: 5, vac: 5, mgmt: 8 },
+    ranges: {
+      price: [50000, 2000000, 5000],
+      rent:  [200, 15000, 25],
+      tax:   [0, 40000, 100],
+      ins:   [0, 20000, 50],
+    },
+  },
+};
+
+let cur = "INR";
+const C = () => CURRENCIES[cur];
+const money = n => (n < 0 ? "−" : "") + C().symbol + C().group(n);
+
+/* --------------------------- helpers --------------------------- */
+const $ = id => document.getElementById(id);
+const FIELDS = ["price","down","rate","term","rent","tax","ins","maint","vac","mgmt"];
+const read = () => Object.fromEntries(FIELDS.map(f => [f, parseFloat($(f).value)]));
+
+function applyCurrency(code) {
+  cur = code;
+  const c = C();
+  for (const [id, [min, max, step]] of Object.entries(c.ranges)) {
+    const el = $(id);
+    el.min = min; el.max = max; el.step = step;
+  }
+  for (const [id, val] of Object.entries(c.defaults)) $(id).value = val;
+  $("cur-inr").setAttribute("aria-pressed", String(code === "INR"));
+  $("cur-usd").setAttribute("aria-pressed", String(code === "USD"));
+  refresh();
+}
+
+function monthlyLoanPayment(principal, annualRatePct, years) {
+  const r = annualRatePct / 100 / 12, n = years * 12;
+  if (principal <= 0 || n <= 0) return 0;
+  if (r === 0) return principal / n;
+  return principal * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+}
+
+/* --------------------------- the model --------------------------- */
+function analyse(d) {
+  const downPayment   = d.price * d.down / 100;
+  const loan          = d.price - downPayment;
+  const loanPayment   = monthlyLoanPayment(loan, d.rate, d.term);
+
+  const collectedRent = d.rent * (1 - d.vac / 100);
+  const vacancyLoss   = d.rent - collectedRent;
+  const taxM          = d.tax / 12;
+  const insM          = d.ins / 12;
+  const maintM        = d.rent * d.maint / 100;
+  const mgmtM         = d.rent * d.mgmt / 100;
+  const runningCosts  = taxM + insM + maintM + mgmtM;
+
+  const operatingIncome = collectedRent - runningCosts;      // before the loan
+  const cashFlow        = operatingIncome - loanPayment;     // after the loan
+
+  const capRate   = d.price > 0 ? (operatingIncome * 12) / d.price * 100 : 0;
+  const buyingCosts = d.price * 0.03;
+  const upfront   = downPayment + buyingCosts;
+  const cocReturn = upfront > 0 ? (cashFlow * 12) / upfront * 100 : 0;
+
+  // rent at which cash flow is exactly zero
+  const rentShare = 1 - d.vac / 100 - d.maint / 100 - d.mgmt / 100;
+  const breakEvenRent = rentShare > 0 ? (loanPayment + taxM + insM) / rentShare : null;
+
+  return { downPayment, loan, loanPayment, collectedRent, vacancyLoss, taxM, insM,
+           maintM, mgmtM, cashFlow, capRate, upfront, cocReturn, breakEvenRent };
+}
+
+/* --------------------------- rendering --------------------------- */
+function refresh() {
+  const d = read();
+  const a = analyse(d);
+
+  // input readouts
+  $("r-price").textContent = money(d.price);
+  $("r-down").textContent  = d.down + "%  ·  " + money(a.downPayment);
+  $("r-rate").textContent  = d.rate.toFixed(1) + "%";
+  $("r-term").textContent  = d.term + " years";
+  $("r-rent").textContent  = money(d.rent);
+  $("r-tax").textContent   = money(d.tax);
+  $("r-ins").textContent   = money(d.ins);
+  $("r-maint").textContent = d.maint + "% of rent";
+  $("r-vac").textContent   = d.vac + "% of the year";
+  $("r-mgmt").textContent  = d.mgmt + "% of rent";
+
+  // verdict — plain language, and specific about the number that matters
+  const v = $("verdict"), head = $("verdict-head"), body = $("verdict-body");
+  v.classList.remove("good", "bad");
+  if (a.cashFlow >= 0 && a.capRate >= 6) {
+    v.classList.add("good");
+    head.textContent = "This one pays for itself.";
+    body.textContent = `After the loan and every expense, you'd keep ${money(a.cashFlow)} a month — `
+      + `and the property earns ${a.capRate.toFixed(1)}% a year against what you paid for it. `
+      + `That's a rental you could hold without it costing you anything.`;
+  } else if (a.cashFlow >= 0) {
+    v.classList.add("good");
+    head.textContent = "It covers its own costs — just about.";
+    body.textContent = `You'd keep ${money(a.cashFlow)} a month, so it isn't draining your salary. `
+      + `But at a ${a.capRate.toFixed(1)}% yield the property earns little against its price, `
+      + `so most of your gain would have to come from the price going up — which nobody can promise you.`;
+  } else {
+    v.classList.add("bad");
+    head.textContent = `You'd pay ${money(Math.abs(a.cashFlow))} a month to own this.`;
+    body.textContent = `The rent doesn't cover the loan and the running costs, so the gap comes out of your salary `
+      + `every month — ${money(Math.abs(a.cashFlow) * 12)} a year. People do buy on these terms, betting the price `
+      + `will rise enough to make up for it. That can work. Just make sure you're choosing that bet knowingly.`;
+  }
+
+  // headline figures
+  const cf = $("f-cashflow");
+  cf.textContent = money(a.cashFlow);
+  cf.className = "amt " + (a.cashFlow >= 0 ? "pos" : "neg");
+  $("f-cap").textContent  = a.capRate.toFixed(2) + "%";
+  $("f-coc").textContent  = a.cocReturn.toFixed(2) + "%";
+  $("f-cash").textContent = money(a.upfront);
+
+  // monthly statement
+  const rows = [
+    ["Rent charged", d.rent, false],
+    ["Lost to empty months", -a.vacancyLoss, true],
+    ["Property tax", -a.taxM, true],
+    ["Insurance", -a.insM, true],
+    ["Repairs &amp; upkeep", -a.maintM, true],
+    ["Management fee", -a.mgmtM, true],
+    [`<button type="button" class="term" data-term="mortgage">Loan payment</button>`, -a.loanPayment, true],
+  ];
+  $("ledger").innerHTML =
+    rows.map(([label, amount]) =>
+      `<tr><td>${label}</td><td>${amount < 0 ? "−" : ""}${C().symbol}${C().group(amount)}</td></tr>`
+    ).join("") +
+    `<tr class="sum"><td>What's left for you</td><td>${money(a.cashFlow)}</td></tr>`;
+
+  // break-even rent
+  $("breakeven").innerHTML = a.breakEvenRent
+    ? `<button type="button" class="term" data-term="breakeven">Break-even rent</button>: this flat needs
+       <b>${money(a.breakEvenRent)}</b> a month to cover itself. You've assumed ${money(d.rent)}.`
+    : `Your repairs, management and vacancy assumptions add up to more than the rent itself — there's no rent
+       at which this breaks even.`;
+
+  drawProjection(d, a);
+}
+
+/* --------------------------- the drawing --------------------------- */
+function drawProjection(d, a) {
+  const canvas = $("chart");
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.getBoundingClientRect().width;
+  const h = 300;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  canvas.style.height = h + "px";
+  const g = canvas.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+
+  // series: ownership share, and cash handed over / received
+  const YEARS = 30;
+  const r = d.rate / 100 / 12;
+  let balance = a.loan, cum = 0;
+  const owned = [], cash = [];
+  for (let y = 0; y <= YEARS; y++) {
+    if (y > 0) {
+      for (let m = 0; m < 12; m++) {
+        if (balance > 0) {
+          const interest = balance * r;
+          balance = Math.max(0, balance - Math.max(0, a.loanPayment - interest));
+        }
+      }
+      cum += a.cashFlow * 12;
+    }
+    owned.push(d.price - balance);
+    cash.push(cum);
+  }
+
+  const all = owned.concat(cash);
+  const hi = Math.max(...all, 0), lo = Math.min(...all, 0);
+  const span = (hi - lo) || 1;
+
+  const narrow = w < 520;
+  const padL = narrow ? 58 : 74, padR = 16, padT = 26, padB = 30;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+  const X = i => padL + (i / YEARS) * plotW;
+  const Y = v => padT + plotH - ((v - lo) / span) * plotH;
+
+  // compact money, e.g. ₹1.3Cr / ₹80L / $1.2M — sign handled separately
+  const short = v => {
+    const n = Math.abs(v);
+    if (cur === "INR") {
+      if (n >= 1e7) return (n/1e7).toFixed(1).replace(/\.0$/,"") + "Cr";
+      if (n >= 1e5) return Math.round(n/1e5) + "L";
+      if (n >= 1000) return Math.round(n/1000) + "k";
+      return String(Math.round(n));
+    }
+    if (n >= 1e6) return (n/1e6).toFixed(1).replace(/\.0$/,"") + "M";
+    if (n >= 1000) return Math.round(n/1000) + "k";
+    return String(Math.round(n));
+  };
+  const axisLabel = v => (v < -0.5 ? "−" : "") + C().symbol + short(v);
+
+  // gridlines + value axis
+  const face = getComputedStyle(document.body).fontFamily;
+  g.font = (narrow ? "11px " : "12px ") + face;
+  g.textBaseline = "middle";
+  for (let s = 0; s <= 4; s++) {
+    const val = lo + span * s / 4, y = Y(val);
+    g.strokeStyle = "#E8EDF2"; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(padL, y); g.lineTo(padL + plotW, y); g.stroke();
+    g.fillStyle = "#64788A"; g.textAlign = "right";
+    g.fillText(axisLabel(val), padL - 10, y);
+  }
+
+  // the zero line matters more than the rest
+  if (lo < 0 && hi > 0) {
+    g.strokeStyle = "#15222E"; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(padL, Y(0)); g.lineTo(padL + plotW, Y(0)); g.stroke();
+  }
+
+  // year axis — fewer marks when there's less room
+  g.textAlign = "center"; g.textBaseline = "top"; g.fillStyle = "#64788A";
+  for (let y = 0; y <= YEARS; y += (narrow ? 10 : 5)) {
+    g.fillText(y === 0 ? "today" : "yr " + y, X(y), padT + plotH + 8);
+  }
+
+  const line = (data, colour) => {
+    g.beginPath();
+    data.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)));
+    g.strokeStyle = colour; g.lineWidth = 2; g.stroke();
+  };
+  line(owned, "#1F5C8B");
+  line(cash, a.cashFlow >= 0 ? "#2D6A4F" : "#A33A2E");
+
+  // name each line where it ends, inside the plot — no legend to decode
+  const clamp = y => Math.min(Math.max(y, padT + 9), padT + plotH - 9);
+  g.textAlign = "right"; g.textBaseline = "middle";
+  g.font = (narrow ? "11px " : "12px ") + face;
+
+  const tag = (text, colour, y) => {
+    const x = padL + plotW - 4;
+    const tw = g.measureText(text).width;
+    g.fillStyle = "#FFFFFF";                       // keep the line from striking through
+    g.fillRect(x - tw - 4, y - 8, tw + 8, 16);
+    g.fillStyle = colour;
+    g.fillText(text, x, y);
+  };
+  tag("you own", "#1F5C8B", clamp(Y(owned[YEARS]) - 14));
+  tag(a.cashFlow >= 0 ? "cash kept" : "cash paid in",
+      a.cashFlow >= 0 ? "#2D6A4F" : "#A33A2E",
+      clamp(Y(cash[YEARS]) + 14));
+}
+
+/* --------------------------- annotations --------------------------- */
+const note = $("annotation");
+let openTerm = null;
+
+function closeNote() {
+  note.classList.remove("open");
+  if (openTerm) openTerm.setAttribute("aria-expanded", "false");
+  openTerm = null;
+}
+
+document.addEventListener("click", e => {
+  const btn = e.target.closest(".term");
+  if (!btn) { if (!e.target.closest("#annotation")) closeNote(); return; }
+  if (openTerm === btn) return closeNote();
+  closeNote();
+
+  const [title, text] = TERMS[btn.dataset.term];
+  note.innerHTML = `<strong></strong><span></span>`;
+  note.querySelector("strong").textContent = title;
+  note.querySelector("span").textContent = text;
+  note.classList.add("open");
+
+  const r = btn.getBoundingClientRect();
+  const nw = note.offsetWidth;
+  let left = r.left + window.scrollX;
+  left = Math.min(left, window.scrollX + document.documentElement.clientWidth - nw - 14);
+  left = Math.max(left, window.scrollX + 10);
+  note.style.left = left + "px";
+  note.style.top = (r.bottom + window.scrollY + 8) + "px";
+
+  btn.setAttribute("aria-expanded", "true");
+  openTerm = btn;
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeNote(); });
+
+/* --------------------------- glossary --------------------------- */
+$("glossary").innerHTML = Object.values(TERMS)
+  .map(([t, def]) => `<div><dt></dt><dd></dd></div>`)
+  .join("");
+Object.values(TERMS).forEach(([t, def], i) => {
+  const block = $("glossary").children[i];
+  block.querySelector("dt").textContent = t;
+  block.querySelector("dd").textContent = def;
+});
+
+/* --------------------------- wiring --------------------------- */
+FIELDS.forEach(f => $(f).addEventListener("input", refresh));
+$("cur-inr").addEventListener("click", () => applyCurrency("INR"));
+$("cur-usd").addEventListener("click", () => applyCurrency("USD"));
+let resizeTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(refresh, 120);
+});
+
+applyCurrency("INR");
+</script>
+</body>
+</html>
